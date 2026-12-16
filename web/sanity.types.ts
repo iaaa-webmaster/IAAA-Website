@@ -555,6 +555,30 @@ export type Artwork = {
   series?: string;
   dimensions?: string;
   description?: string;
+  story?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ImageWithAlt)
+  >;
   medium?: string;
   year?: number;
   legacyUrl?: string;
@@ -1772,6 +1796,49 @@ export type EVENT_QUERY_RESULT = {
 } | null;
 
 // Source: ../web/src/sanity/lib/queries.ts
+// Variable: ARTWORK_STORY_QUERY
+// Query: *[_type == "artwork" && lower(legacyUrl) == $path][0]{    title, medium, dimensions, description, story,    image{ asset, hotspot, crop, alt },    "artistName": coalesce(artist.member->name, artist.name),    "artistSlug": artist.member->slug.current,    "event": *[_type == "event" && slug.current == $slug][0].title  }
+export type ARTWORK_STORY_QUERY_RESULT = {
+  title: string | null;
+  medium: string | null;
+  dimensions: string | null;
+  description: string | null;
+  story: Array<
+    | ({
+        _key: string;
+      } & ImageWithAlt)
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+  > | null;
+  image: {
+    asset: SanityImageAssetReference | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+  } | null;
+  artistName: string | null;
+  artistSlug: string | null;
+  event: string | null;
+} | null;
+
+// Source: ../web/src/sanity/lib/queries.ts
 // Variable: MEMBERS_QUERY
 // Query: *[_type == "member" && defined(slug.current)] | order(name asc){   _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,  photo{ asset, hotspot, crop, alt } }
 export type MEMBERS_QUERY_RESULT = Array<{
@@ -1910,6 +1977,7 @@ declare global {
     '\n  *[_type == "page" && defined(slug.current)]{ "slug": slug.current }\n': PAGE_SLUGS_QUERY_RESULT;
     '\n  *[_type == "event" && defined(slug.current)] | order(coalesce(startDate, string(year)) desc, title asc){ \n  _id, title, "slug": slug.current, year, "type": coalesce(typeLabel, type), summary, location,\n  dateLabel, startDate, endDate, venue, address,\n  sessions[]{ _key, label, date, time },\n  heroImage{ asset, hotspot, crop, alt }\n }\n': EVENTS_QUERY_RESULT;
     '\n  *[_type == "event" && slug.current == $slug][0]{\n    \n  _id, title, "slug": slug.current, year, "type": coalesce(typeLabel, type), summary, location,\n  dateLabel, startDate, endDate, venue, address,\n  sessions[]{ _key, label, date, time },\n  heroImage{ asset, hotspot, crop, alt }\n,\n    description,\n    artworks[]->{\n      _id, title, medium, dimensions, description,\n      image{ asset, hotspot, crop, alt },\n      "artistName": coalesce(artist.member->name, artist.name),\n      "artistSlug": artist.member->slug.current\n    },\n    figures[]{ _key, caption, credit, image{ asset, hotspot, crop, alt } },\n    highlight{ intro, title, lines },\n    recapPhotos[]{ asset, hotspot, crop, alt },\n    report{\n      title, intro,\n      keyFigures[]{ _key, label, value },\n      sections[]{ _key, heading, body, pullQuote },\n      gallery[]{ _key, caption, credit, image{ asset, hotspot, crop, alt } },\n      pressLinks[]{ _key, label, url },\n      credits\n    }\n  }\n': EVENT_QUERY_RESULT;
+    '\n  *[_type == "artwork" && lower(legacyUrl) == $path][0]{\n    title, medium, dimensions, description, story,\n    image{ asset, hotspot, crop, alt },\n    "artistName": coalesce(artist.member->name, artist.name),\n    "artistSlug": artist.member->slug.current,\n    "event": *[_type == "event" && slug.current == $slug][0].title\n  }\n': ARTWORK_STORY_QUERY_RESULT;
     '\n  *[_type == "member" && defined(slug.current)] | order(name asc){ \n  _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,\n  photo{ asset, hotspot, crop, alt }\n }\n': MEMBERS_QUERY_RESULT;
     '\n  *[_type == "member" && slug.current == $slug][0]{\n    \n  _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,\n  photo{ asset, hotspot, crop, alt }\n, bio, artistStatement, links, videoUrl,\n    featuredArtworks[]->{ _id, title, medium, dimensions, description, year, image{ asset, hotspot, crop, alt } },\n    "events": events[]->{ title, "slug": slug.current }\n  }\n': MEMBER_QUERY_RESULT;
     '\n  *[_type == "member" && isFounder == true && defined(slug.current)]\n    | order(coalesce(founderOrder, 9999) asc, name asc){ _id, name, "slug": slug.current, photo{ asset, hotspot, crop } }\n': FOUNDERS_QUERY_RESULT;

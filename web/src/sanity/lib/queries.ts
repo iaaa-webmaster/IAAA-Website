@@ -124,6 +124,16 @@ export const EVENT_QUERY = defineQuery(`
   }
 `);
 
+export const ARTWORK_STORY_QUERY = defineQuery(`
+  *[_type == "artwork" && lower(legacyUrl) == $path][0]{
+    title, medium, dimensions, description, story,
+    image${IMAGE},
+    "artistName": coalesce(artist.member->name, artist.name),
+    "artistSlug": artist.member->slug.current,
+    "event": *[_type == "event" && slug.current == $slug][0].title
+  }
+`);
+
 const MEMBER_FIELDS = `
   _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,
   photo${IMAGE}

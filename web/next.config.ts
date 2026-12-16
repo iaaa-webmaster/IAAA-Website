@@ -59,8 +59,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/home", destination: "/", permanent: true },
       { source: "/membership/structure", destination: "/about/organization", permanent: true },
-      // Each Great Elephant Migration artwork had its own page; they are now all on the event page.
-      { source: "/events/great-elephant-migration/:artwork", destination: "/events/great-elephant-migration", permanent: true },
+      // The Great Elephant Migration artwork pages keep their old URLs: see app/events/[slug]/[piece].
       { source: "/events/2025-members-exhibit", destination: "/events/unity-in-diversity-2025-members-exhibit", permanent: true },
       { source: "/events/iaaa-online-exhibition-2024", destination: "/events/kala-confluence-of-art-2024-online-exhibition", permanent: true },
       { source: "/member-bios", destination: "/members", permanent: true },

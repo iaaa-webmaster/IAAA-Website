@@ -36,6 +36,12 @@ describe("MemberNews", () => {
     expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/news");
   });
 
+  it("shows an item without a link as a plain card", () => {
+    render(<MemberNews items={[{ title: "No link" }]} />);
+    expect(screen.getByText("No link")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("renders nothing without items (no built-in content)", () => {
     const { container } = render(<MemberNews heading="Heading" items={[]} />);
     expect(container).toBeEmptyDOMElement();

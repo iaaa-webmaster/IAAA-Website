@@ -3,7 +3,8 @@ import { Button, Section, SectionHeading, SectionLabel, SmartLink, type SectionT
 
 export interface NewsEntry {
   title: string;
-  href: string;
+  /** Without one the card is not a link. */
+  href?: string;
   /** Cropped 4:5 by the caller. Without one the card shows an empty tinted area, so rows stay aligned. */
   imageUrl?: string;
 }
@@ -45,11 +46,9 @@ export function MemberNews({ eyebrow, heading, items, limit, moreLink, tone }: M
 }
 
 function NewsCard({ title, href, imageUrl }: NewsEntry) {
-  return (
-    <SmartLink
-      href={href}
-      className="flex w-full flex-col overflow-hidden rounded-ds border border-subtle bg-white/60 transition-colors duration-400 ease-ds hover:border-pacific hover:bg-white active:border-burgundy active:bg-white"
-    >
+  const card = "flex w-full flex-col overflow-hidden rounded-ds border border-subtle bg-white/60";
+  const body = (
+    <>
       <span className="relative block aspect-[4/5] w-full bg-subtle/40">
         {imageUrl ? (
           // Decorative: the title below is the link's name.
@@ -65,6 +64,16 @@ function NewsCard({ title, href, imageUrl }: NewsEntry) {
       <span className="flex flex-1 items-center justify-center p-4 text-center font-serif text-[1.125rem] font-medium leading-snug text-primary">
         {title}
       </span>
+    </>
+  );
+  return href ? (
+    <SmartLink
+      href={href}
+      className={`${card} transition-colors duration-400 ease-ds hover:border-pacific hover:bg-white active:border-burgundy active:bg-white`}
+    >
+      {body}
     </SmartLink>
+  ) : (
+    <div className={card}>{body}</div>
   );
 }
