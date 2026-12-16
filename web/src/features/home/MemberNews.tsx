@@ -1,8 +1,11 @@
-import { EditorialCard, Section, SectionHeading, SectionLabel, type SectionTone } from "@/components/ui";
+import Image from "next/image";
+import { Section, SectionHeading, SectionLabel, SmartLink, type SectionTone } from "@/components/ui";
 
 export interface NewsEntry {
   title: string;
   href: string;
+  /** Cropped 4:5 by the caller. Without one the card shows an empty tinted area, so rows stay aligned. */
+  imageUrl?: string;
 }
 
 export interface MemberNewsProps {
@@ -22,11 +25,36 @@ export function MemberNews({ eyebrow, heading, items, tone }: MemberNewsProps) {
       </div>
       <ul className="grid grid-cols-1 gap-x-6 gap-y-8 tablet:grid-cols-2 desktop:grid-cols-4">
         {items.map((item, i) => (
-          <li key={i}>
-            <EditorialCard href={item.href} title={item.title} />
+          <li key={i} className="flex">
+            <NewsCard {...item} />
           </li>
         ))}
       </ul>
     </Section>
+  );
+}
+
+function NewsCard({ title, href, imageUrl }: NewsEntry) {
+  return (
+    <SmartLink
+      href={href}
+      className="flex w-full flex-col overflow-hidden rounded-ds border border-subtle bg-white/60 transition-colors duration-400 ease-ds hover:border-pacific hover:bg-white active:border-burgundy active:bg-white"
+    >
+      <span className="relative block aspect-[4/5] w-full bg-subtle/40">
+        {imageUrl ? (
+          // Decorative: the title below is the link's name.
+          <Image
+            src={imageUrl}
+            alt=""
+            fill
+            sizes="(min-width: 1200px) 262px, (min-width: 810px) 50vw, 100vw"
+            className="object-cover"
+          />
+        ) : null}
+      </span>
+      <span className="flex flex-1 items-center justify-center p-4 text-center font-serif text-[1.125rem] font-medium leading-snug text-primary">
+        {title}
+      </span>
+    </SmartLink>
   );
 }

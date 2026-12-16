@@ -165,7 +165,7 @@ function Block({ section: s, first }: { section: PageSection; first: boolean }) 
         <MemberNews
           eyebrow={s.eyebrow ?? undefined}
           heading={s.heading ?? undefined}
-          items={clean(s.items).flatMap((i) => (i.title && i.url ? [{ title: i.title, href: i.url }] : []))}
+          items={clean(s.items).flatMap((i) => (i.title && i.url ? [{ title: i.title, href: i.url, imageUrl: imageProps(i.image, { width: 640, height: 800 })?.src }] : []))}
           tone={s.tone ?? undefined}
         />
       );
