@@ -1,21 +1,8 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const hooks = vi.hoisted(() => ({
-  onToken: undefined as undefined | ((token: string | null) => void),
-  resets: [] as unknown[],
-  submit: vi.fn(),
-}));
-
-vi.mock("@/components/ui", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/components/ui")>()),
-  Turnstile: ({ resetKey, onToken }: { resetKey?: unknown; onToken?: (token: string | null) => void }) => {
-    hooks.onToken = onToken;
-    hooks.resets.push(resetKey);
-    return null;
-  },
-}));
+const hooks = vi.hoisted(() => ({ submit: vi.fn() }));
 
 vi.mock("../actions", () => ({ submitArtwork: hooks.submit }));
 vi.mock("../resize-image", () => ({ resizeImage: async (file: File) => file }));
@@ -42,10 +29,7 @@ async function fillAndUpload(user: ReturnType<typeof userEvent.setup>) {
 }
 
 beforeEach(() => {
-  hooks.onToken = undefined;
-  hooks.resets = [];
   hooks.submit.mockReset();
-  vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "site-key");
 });
 
 describe("ArtworkUploader labels", () => {
@@ -68,46 +52,27 @@ describe("ArtworkUploader labels", () => {
   });
 });
 
-describe("ArtworkUploader Turnstile", () => {
-  it("sends the Turnstile token with the upload", async () => {
+describe("ArtworkUploader uploads", () => {
+  it("sends the work with the invite token", async () => {
     const user = userEvent.setup();
     hooks.submit.mockResolvedValue({ status: "saved" });
     render(<ArtworkUploader token="invite-token" labels={LABELS} />);
-    act(() => hooks.onToken?.("token-1"));
 
     await fillAndUpload(user);
 
     await waitFor(() => expect(screen.getByText(/Done: 1 work saved/)).toBeInTheDocument());
     expect(hooks.submit).toHaveBeenCalledTimes(1);
-    const sent = hooks.submit.mock.calls[0][0] as FormData;
-    expect(sent.get("cf-turnstile-response")).toBe("token-1");
-    expect(sent.get("invite")).toBe("invite-token");
+    expect((hooks.submit.mock.calls[0][0] as FormData).get("invite")).toBe("invite-token");
   });
 
-  it("shows the spam-check message and does not retry when verification fails", async () => {
+  it("shows the spam-check message and does not retry when the bot check fails", async () => {
     const user = userEvent.setup();
     hooks.submit.mockResolvedValue({ status: "error", reason: "spam" });
     render(<ArtworkUploader token="invite-token" labels={LABELS} />);
-    act(() => hooks.onToken?.("token-1"));
-    const resetBefore = hooks.resets.at(-1);
 
     await fillAndUpload(user);
 
     expect(await screen.findByText("The security check failed. Try again.")).toBeInTheDocument();
     expect(hooks.submit).toHaveBeenCalledTimes(1);
-    // The spent token is discarded and the widget reset, so the next attempt gets a fresh token.
-    expect(hooks.resets.at(-1)).not.toBe(resetBefore);
-  });
-
-  it("skips the token entirely when the Turnstile site key is not configured", async () => {
-    vi.stubEnv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "");
-    const user = userEvent.setup();
-    hooks.submit.mockResolvedValue({ status: "saved" });
-    render(<ArtworkUploader token="invite-token" labels={LABELS} />);
-
-    await fillAndUpload(user);
-
-    await waitFor(() => expect(hooks.submit).toHaveBeenCalledTimes(1));
-    expect((hooks.submit.mock.calls[0][0] as FormData).get("cf-turnstile-response")).toBeNull();
   });
 });

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ groups: ["Fundraising", "Events", "Finance"] as string[], turnstile: true }));
+const mocks = vi.hoisted(() => ({ groups: ["Fundraising", "Events", "Finance"] as string[], human: true }));
 vi.mock("@/sanity/lib/fetch", () => ({ safeFetch: async () => mocks.groups }));
-vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: async () => mocks.turnstile }));
+vi.mock("@/lib/bot-check", () => ({ passesBotCheck: async () => mocks.human }));
 
 import { submitLead } from "../actions";
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   fetchMock.mockReset().mockResolvedValue({ json: async () => ({ success: true }) });
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("CALL_FOR_LEADS_SCRIPT_URL", SCRIPT);
-  mocks.turnstile = true;
+  mocks.human = true;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -51,10 +51,10 @@ describe("submitLead", () => {
     expect(result.values?.name).toBe("Ada");
   });
 
-  it("fails when the Turnstile check fails, or the sheet is not configured, or the script errors", async () => {
-    mocks.turnstile = false;
+  it("fails when the bot check fails, or the sheet is not configured, or the script errors", async () => {
+    mocks.human = false;
     expect((await submitLead(idle, form())).error).toBe("generic");
-    mocks.turnstile = true;
+    mocks.human = true;
     vi.stubEnv("CALL_FOR_LEADS_SCRIPT_URL", "https://evil.example.com/x");
     expect((await submitLead(idle, form())).error).toBe("generic");
     vi.stubEnv("CALL_FOR_LEADS_SCRIPT_URL", SCRIPT);

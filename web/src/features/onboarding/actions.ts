@@ -1,7 +1,7 @@
 "use server";
 
 import { honeypotTripped } from "@/lib/form";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { passesBotCheck } from "@/lib/bot-check";
 import { getWriteClient } from "@/sanity/lib/write-client";
 import {
   MAX_ARTWORKS_PER_INVITE,
@@ -64,7 +64,7 @@ export async function submitProfile(_prev: ProfileState, data: FormData): Promis
   const parsed = parseProfile(data, { hasExistingPhoto: invite.hasExistingPhoto });
   if (!parsed.ok) return { status: "error", errors: parsed.errors, values: parsed.values };
   const { value, photo } = parsed;
-  if (!(await verifyTurnstile(data))) return { status: "error", errors: {}, values: valuesOf(value) };
+  if (!(await passesBotCheck())) return { status: "error", errors: {}, values: valuesOf(value) };
   const retry = (errors: ProfileErrors = {}): ProfileState => ({ status: "error", errors, values: valuesOf(value) });
 
   try {
@@ -179,8 +179,8 @@ export async function submitArtwork(data: FormData): Promise<ArtworkResult> {
     return { status: "error", reason: onlyImage ? "image" : "fields", errors: parsed.errors };
   }
   const { value, image } = parsed;
-  // Spam check before anything is written. The token is single-use; the browser resets the widget after each upload.
-  if (!(await verifyTurnstile(data))) return { status: "error", reason: "spam" };
+  // Spam check before anything is written.
+  if (!(await passesBotCheck())) return { status: "error", reason: "spam" };
   const bytes = new Uint8Array(await image.arrayBuffer());
   if (!isAcceptableArtworkImage(bytes)) return { status: "error", reason: "image", errors: { image: "image" } };
 

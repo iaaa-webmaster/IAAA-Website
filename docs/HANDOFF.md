@@ -32,7 +32,6 @@ Fill in the new owner before handoff, then tick each line when it is done.
 | Domain registrar and DNS | The website domain | | | [ ] |
 | Meta (Instagram) | Token for the Instagram feed, account `@artistsiaaa` | | | [ ] |
 | Mailchimp | Newsletter sign-up | | | [ ] |
-| Cloudflare Turnstile | Spam check on public forms | | | [ ] |
 | Google Apps Script web app | Call for leads sheet | | | [ ] |
 
 Rule: every account is owned by an organisation address or group, with at least two people able to recover it. Use two-factor authentication on all of them.
@@ -50,7 +49,6 @@ Set these in Vercel for the `iaaa-site` project. Never commit values, and never 
 | `INSTAGRAM_ACCESS_TOKEN` | Vercel (optional) | Shows the latest Instagram posts on the home page | Yes |
 | `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID` | Vercel | Newsletter sign-up | Yes (key) |
 | `CALL_FOR_LEADS_SCRIPT_URL` | Vercel | Apps Script web app that writes call-for-leads sign-ups to the sheet | Treat as secret |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Vercel | Spam check on the three public forms. Leave both empty to skip it in local development | Secret key only |
 | `SANITY_STUDIO_SITE_URL` | Studio deploy | The public website address used in invite links | No |
 | `SANITY_STUDIO_DATASET` | Local Studio only | Pick `staging` when working locally | No |
 
@@ -156,13 +154,13 @@ The full open list is in `TODO.md`.
 - [ ] Google: sheet and Apps Script moved to an organisation account or group.
 - [ ] Google: invite emails sent from the organisation address.
 - [ ] Domain: registrar and DNS access given to the owner.
-- [ ] Meta, Mailchimp and Turnstile accounts moved or recreated under the organisation.
+- [ ] Meta and Mailchimp accounts moved or recreated under the organisation.
 
 **Phase 3: Secrets**
 - [ ] New Sanity read and write tokens created under the owner's account.
 - [ ] New tokens set in Vercel and Apps Script; site and form tested.
 - [ ] Old tokens revoked.
-- [ ] Instagram, Mailchimp and Turnstile keys rotated to organisation-owned credentials.
+- [ ] Instagram and Mailchimp keys rotated to organisation-owned credentials.
 
 **Phase 4: Knowledge transfer**
 - [ ] 60–90 minute session. Owner does these, while the outgoing maintainer watches: publish a page, add a member, approve a press draft, run an invite, generate a report, make a pull request and deploy a preview.

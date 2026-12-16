@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { Turnstile, buttonClass } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { submitProfile, type ProfileState } from "./actions";
 import type { Prefill } from "./invite";
 import { LINK_KEYS, MAX_PHOTO_BYTES, type FieldError, type LinkKey } from "./profile";
@@ -144,7 +144,6 @@ export function ProfileForm({
         </p>
       ) : null}
 
-      <Turnstile resetKey={state} />
       <div>
         <button
           type="submit"

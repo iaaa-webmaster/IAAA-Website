@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { SiteAnalytics } from "@/components/ui/SiteAnalytics";
 import { SanityLive } from "@/sanity/lib/live";
 import { getSiteSettings } from "@/sanity/lib/settings";
 import { getFounders } from "@/features/members";
@@ -75,6 +76,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           homeLabel={siteName}
         />
         <SanityLive />
+        <SiteAnalytics />
       </body>
     </html>
   );

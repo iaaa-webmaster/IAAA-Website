@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { Turnstile, buttonClass } from "@/components/ui";
+import { useState } from "react";
+import { buttonClass } from "@/components/ui";
 import { submitArtwork, type ArtworkFailure, type ArtworkResult } from "./actions";
 import { MAX_ARTWORK_BYTES, MAX_ARTWORKS_PER_INVITE, type ArtworkErrors, type ArtworkFieldError } from "./artwork";
 import { Field, inputClass } from "./fields";
@@ -41,12 +41,6 @@ const newEntry = (): Entry => ({
 const fill = (template: string, vars: Record<string, string | number>) =>
   template.replace(/\{(\w+)\}/g, (match, key: string) => (key in vars ? String(vars[key]) : match));
 
-/** Token from the Turnstile check that the upload is waiting for. `null` means the check failed to run. */
-type TokenSlot = { token: string | null } | null;
-
-/** A missing Turnstile site key means the check is off, so uploads go without a token (the server skips it too). */
-const turnstileOn = () => Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY);
-
 function failureOf(result: ArtworkResult, labels: Labels): Pick<Entry, "errors" | "message"> {
   if (result.status === "saved") return { errors: {} };
   if (result.status === "invalid") return { errors: {}, message: labels.artworkErrorInvalid };
@@ -72,41 +66,12 @@ function failureMessage(reason: ArtworkFailure, labels: Labels): string | undefi
 
 /**
  * The "Add your artworks" step shown after the profile is saved. Each image is sent in its own request,
- * one after another, so every upload stays well under the 4.5 MB request limit. Each request carries its
- * own Turnstile token (tokens work once), so the widget is reset after every upload.
+ * one after another, so every upload stays well under the 4.5 MB request limit.
  */
 export function ArtworkUploader({ token, labels }: { token: string; labels: Labels }) {
   const [entries, setEntries] = useState<Entry[]>(() => [newEntry()]);
   const [progress, setProgress] = useState<string | null>(null);
-  const [turnstileKey, setTurnstileKey] = useState(0);
-  const tokenSlot = useRef<TokenSlot>(null);
-  const waiting = useRef<((token: string | null) => void) | null>(null);
   const t = (key: string) => labels[key] ?? "";
-
-  const onToken = useCallback((next: string | null) => {
-    if (waiting.current) {
-      const resolve = waiting.current;
-      waiting.current = null;
-      resolve(next);
-    } else {
-      tokenSlot.current = { token: next };
-    }
-  }, []);
-
-  /** The next unused token: the one already issued, or the one the widget issues after its reset. */
-  const nextToken = useCallback(
-    () =>
-      new Promise<string | null>((resolve) => {
-        if (tokenSlot.current) {
-          const { token: ready } = tokenSlot.current;
-          tokenSlot.current = null;
-          resolve(ready);
-        } else {
-          waiting.current = resolve;
-        }
-      }),
-    [],
-  );
 
   const patch = (id: string, change: Partial<Entry>) =>
     setEntries((list) => list.map((e) => (e.id === id ? { ...e, ...change } : e)));
@@ -141,27 +106,10 @@ export function ArtworkUploader({ token, labels }: { token: string; labels: Labe
       data.set("year", entry.year);
       data.set("description", entry.description);
       let result: ArtworkResult;
-      if (turnstileOn()) {
-        const spamToken = await nextToken();
-        if (spamToken) {
-          data.set("cf-turnstile-response", spamToken);
-          try {
-            result = await submitArtwork(data);
-          } catch {
-            result = { status: "error", reason: "save" };
-          }
-        } else {
-          result = { status: "error", reason: "spam" };
-        }
-        // The token is spent once the server has checked it: reset the widget for the next upload.
-        tokenSlot.current = null;
-        setTurnstileKey((k) => k + 1);
-      } else {
-        try {
-          result = await submitArtwork(data);
-        } catch {
-          result = { status: "error", reason: "save" };
-        }
+      try {
+        result = await submitArtwork(data);
+      } catch {
+        result = { status: "error", reason: "save" };
       }
       if (result.status === "saved") patch(entry.id, { status: "saved", errors: {}, message: undefined });
       else patch(entry.id, { status: "failed", ...failureOf(result, labels) });
@@ -320,8 +268,6 @@ export function ArtworkUploader({ token, labels }: { token: string; labels: Labe
           {fill(savedCount === 1 ? t("artworkAllSavedOne") : t("artworkAllSaved"), { count: savedCount })}
         </p>
       ) : null}
-
-      {!allSaved && turnstileOn() ? <Turnstile resetKey={turnstileKey} onToken={onToken} /> : null}
 
       <div className="flex flex-wrap gap-4">
         {entries.length < MAX_ARTWORKS_PER_INVITE && t("artworkAdd") ? (
