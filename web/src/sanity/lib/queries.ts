@@ -27,7 +27,7 @@ const SECTION_FIELDS = `
     cta${CTA}, secondaryLink${CTA}
   },
   _type == "newsSection" => {
-    eyebrow, heading, tone,
+    eyebrow, heading, tone, limit, moreLink${CTA},
     "items": select(
       count(items) > 0 => items[]->${NEWS_ITEM},
       *[_type == "newsItem"] | order(coalesce(order, 9999) asc, date desc)${NEWS_ITEM}
@@ -121,6 +121,16 @@ export const EVENT_QUERY = defineQuery(`
       pressLinks[]{ _key, label, url },
       credits
     }
+  }
+`);
+
+export const ARTWORK_STORY_QUERY = defineQuery(`
+  *[_type == "artwork" && lower(legacyUrl) == $path][0]{
+    title, medium, dimensions, description, story,
+    image${IMAGE},
+    "artistName": coalesce(artist.member->name, artist.name),
+    "artistSlug": artist.member->slug.current,
+    "event": *[_type == "event" && slug.current == $slug][0].title
   }
 `);
 

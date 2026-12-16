@@ -1,7 +1,7 @@
 /** Events data access. All event content comes from Sanity. */
 import { safeFetch } from "@/sanity/lib/fetch";
 import { imageProps } from "@/sanity/lib/image";
-import { EVENTS_QUERY, EVENT_QUERY } from "@/sanity/lib/queries";
+import { ARTWORK_STORY_QUERY, EVENTS_QUERY, EVENT_QUERY } from "@/sanity/lib/queries";
 import { blocksToParagraphs } from "@/sanity/lib/text";
 import type { PortableTextBlock } from "next-sanity";
 
@@ -236,6 +236,49 @@ export async function getEvents(): Promise<Event[]> {
 export async function getEvent(slug: string): Promise<Event | null> {
   const cms = await safeFetch<CmsEvent | null>(EVENT_QUERY, { slug }, null);
   return cms ? fromCms(cms) : null;
+}
+
+export interface ArtworkStoryData {
+  title?: string;
+  artist?: string;
+  artistSlug?: string;
+  medium?: string;
+  dimensions?: string;
+  description?: string;
+  /** Title of the event the artwork belongs to. */
+  event?: string;
+  image: { src: string; alt: string } | null;
+  story: PortableTextBlock[];
+}
+
+interface CmsArtworkStory {
+  title?: string | null;
+  medium?: string | null;
+  dimensions?: string | null;
+  description?: string | null;
+  story?: PortableTextBlock[] | null;
+  image?: Img;
+  artistName?: string | null;
+  artistSlug?: string | null;
+  event?: string | null;
+}
+
+/** The artwork that lived at /events/<slug>/<piece> on the old site, or null. The match ignores case. */
+export async function getArtworkStory(slug: string, piece: string): Promise<ArtworkStoryData | null> {
+  const path = `/events/${slug}/${piece}`.toLowerCase();
+  const a = await safeFetch<CmsArtworkStory | null>(ARTWORK_STORY_QUERY, { path, slug }, null);
+  if (!a) return null;
+  return {
+    title: a.title ?? undefined,
+    artist: a.artistName ?? undefined,
+    artistSlug: a.artistSlug ?? undefined,
+    medium: a.medium ?? undefined,
+    dimensions: a.dimensions ?? undefined,
+    description: a.description ?? undefined,
+    event: a.event ?? undefined,
+    image: imageProps(a.image, { width: 1400 }),
+    story: a.story ?? [],
+  };
 }
 
 export function eventDate(e: Event): string {

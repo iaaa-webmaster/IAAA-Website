@@ -22,6 +22,26 @@ describe("MemberNews", () => {
     expect(screen.getByRole("link", { name: "One" })).toHaveAttribute("href", "https://a");
   });
 
+  it("shows the item's image inside its card, and still renders items that have none", () => {
+    const withImage = [{ ...items[0], imageUrl: "/one.jpg" }, items[1]];
+    render(<MemberNews items={withImage} />);
+    expect(screen.getByRole("link", { name: "One" }).querySelector("img")).toHaveAttribute("src", "/one.jpg");
+    expect(screen.getByRole("link", { name: "Two" }).querySelector("img")).toBeNull();
+  });
+
+  it("shows only the first `limit` items, with the link to the rest", () => {
+    render(<MemberNews items={items} limit={1} moreLink={{ label: "View all", href: "/news" }} />);
+    expect(screen.getByRole("link", { name: "One" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Two" })).toBeNull();
+    expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/news");
+  });
+
+  it("shows an item without a link as a plain card", () => {
+    render(<MemberNews items={[{ title: "No link" }]} />);
+    expect(screen.getByText("No link")).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("renders nothing without items (no built-in content)", () => {
     const { container } = render(<MemberNews heading="Heading" items={[]} />);
     expect(container).toBeEmptyDOMElement();
