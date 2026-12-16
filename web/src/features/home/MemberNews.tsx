@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Section, SectionHeading, SectionLabel, SmartLink, type SectionTone } from "@/components/ui";
+import { Button, Section, SectionHeading, SectionLabel, SmartLink, type SectionTone } from "@/components/ui";
 
 export interface NewsEntry {
   title: string;
@@ -12,10 +12,13 @@ export interface MemberNewsProps {
   eyebrow?: string;
   heading?: string;
   items: NewsEntry[];
+  /** Show only the first `limit` items. */
+  limit?: number;
+  moreLink?: { label: string; href: string };
   tone?: SectionTone;
 }
 
-export function MemberNews({ eyebrow, heading, items, tone }: MemberNewsProps) {
+export function MemberNews({ eyebrow, heading, items, limit, moreLink, tone }: MemberNewsProps) {
   if (items.length === 0) return null;
   return (
     <Section divider tone={tone} innerClassName="flex flex-col gap-8">
@@ -24,12 +27,19 @@ export function MemberNews({ eyebrow, heading, items, tone }: MemberNewsProps) {
         {heading ? <SectionHeading>{heading}</SectionHeading> : null}
       </div>
       <ul className="grid grid-cols-1 gap-x-6 gap-y-8 tablet:grid-cols-2 desktop:grid-cols-4">
-        {items.map((item, i) => (
+        {items.slice(0, limit).map((item, i) => (
           <li key={i} className="flex">
             <NewsCard {...item} />
           </li>
         ))}
       </ul>
+      {moreLink ? (
+        <div className="flex justify-center">
+          <Button href={moreLink.href} variant="secondary">
+            {moreLink.label}
+          </Button>
+        </div>
+      ) : null}
     </Section>
   );
 }

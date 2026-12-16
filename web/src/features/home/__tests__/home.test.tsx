@@ -29,6 +29,13 @@ describe("MemberNews", () => {
     expect(screen.getByRole("link", { name: "Two" }).querySelector("img")).toBeNull();
   });
 
+  it("shows only the first `limit` items, with the link to the rest", () => {
+    render(<MemberNews items={items} limit={1} moreLink={{ label: "View all", href: "/news" }} />);
+    expect(screen.getByRole("link", { name: "One" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Two" })).toBeNull();
+    expect(screen.getByRole("link", { name: "View all" })).toHaveAttribute("href", "/news");
+  });
+
   it("renders nothing without items (no built-in content)", () => {
     const { container } = render(<MemberNews heading="Heading" items={[]} />);
     expect(container).toBeEmptyDOMElement();

@@ -166,6 +166,8 @@ function Block({ section: s, first }: { section: PageSection; first: boolean }) 
           eyebrow={s.eyebrow ?? undefined}
           heading={s.heading ?? undefined}
           items={clean(s.items).flatMap((i) => (i.title && i.url ? [{ title: i.title, href: i.url, imageUrl: imageProps(i.image, { width: 640, height: 800 })?.src }] : []))}
+          limit={s.limit ?? undefined}
+          moreLink={cta(s.moreLink)}
           tone={s.tone ?? undefined}
         />
       );

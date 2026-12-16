@@ -27,7 +27,7 @@ const SECTION_FIELDS = `
     cta${CTA}, secondaryLink${CTA}
   },
   _type == "newsSection" => {
-    eyebrow, heading, tone,
+    eyebrow, heading, tone, limit, moreLink${CTA},
     "items": select(
       count(items) > 0 => items[]->${NEWS_ITEM},
       *[_type == "newsItem"] | order(coalesce(order, 9999) asc, date desc)${NEWS_ITEM}
