@@ -1,0 +1,69 @@
+# Vercel Web Analytics Installation Report
+
+## Summary
+Successfully installed and configured Vercel Web Analytics for the IAAA Website project following the official Vercel documentation.
+
+## Changes Made
+
+### 1. Package Installation
+- **Added**: `@vercel/analytics` v2.0.1 to dependencies
+- **Files Modified**: 
+  - `package.json` - Added the @vercel/analytics dependency
+  - `package-lock.json` - Updated with new package and dependencies
+
+### 2. Analytics Component Integration
+- **File Modified**: `src/app/layout.tsx`
+- **Changes**:
+  - Added import: `import { Analytics } from "@vercel/analytics/next";`
+  - Placed `<Analytics />` component at the end of the `<body>` tag, after `<SanityLive />`
+
+## Implementation Details
+
+### Framework Detection
+This is a **Next.js project using App Router**, which was detected by:
+- Presence of `src/app/layout.tsx` file
+- Next.js 16.5.0 in dependencies
+- No `pages/_app.tsx` file (indicating App Router, not Pages Router)
+
+### Installation Method
+Followed the official Vercel Analytics documentation for Next.js App Router:
+1. Installed package using npm (the project's package manager)
+2. Imported Analytics from `@vercel/analytics/next` (framework-specific import)
+3. Added component to root layout at the end of the body, following best practices
+
+### Component Placement
+The `<Analytics />` component was strategically placed:
+- Inside the `<body>` tag
+- After all content and other tracking components (`<SanityLive />`)
+- Before the closing `</body>` tag
+
+This placement ensures analytics tracking works correctly across all pages while not blocking page rendering.
+
+## Verification Steps Completed
+
+✅ **Package Installation**: Successfully installed @vercel/analytics package
+✅ **TypeScript Compilation**: Passed with no type errors
+✅ **Linting**: ESLint passed with no errors or warnings
+✅ **Code Integration**: Analytics component properly imported and placed in layout
+✅ **Lockfile Updated**: package-lock.json updated with new dependencies
+
+## Next Steps (Manual)
+
+To complete the analytics setup, the following steps need to be done in the Vercel dashboard:
+
+1. Enable Web Analytics in your Vercel project settings
+2. Deploy the application to Vercel
+3. Verify tracking is working by checking the Network tab for analytics requests
+4. View analytics data in the Vercel dashboard
+
+## Notes
+
+- The build process showed a pre-existing Sanity CMS configuration error (missing project ID), which is unrelated to the Analytics installation
+- TypeScript compilation and linting both passed successfully, confirming the Analytics integration is correct
+- The Analytics component requires no additional configuration - it works automatically once deployed to Vercel
+- All changes follow Next.js App Router best practices and the project's existing code style
+
+## Files Changed
+- `web/package.json` - Added @vercel/analytics dependency
+- `web/package-lock.json` - Updated lockfile with new package
+- `web/src/app/layout.tsx` - Added Analytics import and component
