@@ -7,6 +7,9 @@
  *
  * The old site only serves images to a real browser (links are signed), so we crawl with
  * headless Chromium and capture the image responses. Re-run any time; it overwrites.
+ *
+ *   OUT_DIR=extracted/audit   write pages, images and the report there instead (path relative to migration/)
+ *   BROWSER_CHANNEL=chrome    use the installed Google Chrome instead of Playwright's Chromium
  */
 import { chromium } from "playwright-core";
 import { createHash } from "node:crypto";
@@ -14,8 +17,10 @@ import { mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const ORIGIN = "https://www.indianamericanartists.org";
-const OUT = fileURLToPath(new URL("../extracted/", import.meta.url));
-const REPORTS = fileURLToPath(new URL("../reports/", import.meta.url));
+const outDir = process.env.OUT_DIR?.replace(/\/+$/, "");
+if (outDir && !/^extracted\/[\w-]+$/.test(outDir)) throw new Error("OUT_DIR must look like extracted/<name>");
+const OUT = fileURLToPath(new URL(`../${outDir ?? "extracted"}/`, import.meta.url));
+const REPORTS = outDir ? OUT : fileURLToPath(new URL("../reports/", import.meta.url));
 const seeds = ["/home", "/member-bios"];
 
 rmSync(OUT, { recursive: true, force: true });
@@ -27,7 +32,7 @@ const slugOf = (path) => path.replace(/^\//, "").replace(/\//g, "__") || "home";
 const baseOf = (u) => u.split("=")[0];
 const extOf = (type) => ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg" })[type] ?? "bin";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await context.newPage();
 
@@ -53,7 +58,17 @@ while (queue.length) {
   const path = queue.shift();
   if (seen.has(path)) continue;
   seen.add(path);
-  const res = await page.goto(ORIGIN + path, { waitUntil: "networkidle", timeout: 90000 }).catch((e) => ({ status: () => 0, error: e }));
+  // A slow page can time out once; losing it would also lose every page only it links to.
+  let res = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    res = await page.goto(ORIGIN + path, { waitUntil: "load", timeout: 90000 }).catch(() => null);
+    if (res) {
+      // Pages with many embeds never go fully idle: give them a few seconds, then carry on.
+      await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
+      break;
+    }
+    console.log(`${path}  no response (attempt ${attempt} of 3)`);
+  }
   if (!res || res.status() !== 200) {
     report.notFound.push({ path, status: res?.status?.() ?? 0 });
     continue;
