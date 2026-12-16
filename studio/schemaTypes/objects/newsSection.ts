@@ -19,7 +19,8 @@ export const newsSection = defineType({
       name: 'limit',
       title: 'Show at most',
       type: 'number',
-      description: 'How many news cards to show here, e.g. 8 on the home page. Leave empty to show all.',
+      description:
+        'How many news cards to show here, e.g. 8 on the home page. Leave empty to show all.',
       validation: (r) => r.integer().min(1),
     }),
     defineField({
