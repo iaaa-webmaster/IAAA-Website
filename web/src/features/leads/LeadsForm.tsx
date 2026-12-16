@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { Turnstile, buttonClass } from "@/components/ui";
+import { buttonClass } from "@/components/ui";
 import { submitLead, type LeadsState } from "./actions";
 
 export interface LeadsFormLabels {
@@ -118,7 +118,6 @@ export function LeadsForm({ groups, labels }: { groups: string[]; labels: LeadsF
         </span>
         <textarea name="note" rows={4} placeholder={labels.notePlaceholder} defaultValue={v("note")} className={control} />
       </label>
-      <Turnstile resetKey={state} />
       {error ? (
         <p role="alert" className="text-meta font-medium text-burgundy">
           {error}

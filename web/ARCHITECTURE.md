@@ -19,9 +19,9 @@ src/
                            (PageBuilder.tsx), fetches pages (PageView.tsx), shared types
   components/ui/           Global primitives (Button + buttonClass, Container/Section, SectionHeading, SectionLabel,
                            PageHero, FeatureHero, EditorialCard, EditorialLink, InfoCardGrid, SmartLink,
-                           ArtworkTile, Avatar, Lightbox, Turnstile, cn). Barrel: index.ts
+                           ArtworkTile, Avatar, Lightbox, cn). Barrel: index.ts
   lib/                     Server-side helpers with no CMS or business meaning: form.ts (text fields, email
-                           pattern, honeypot), turnstile.ts (Cloudflare spam check)
+                           pattern, honeypot), bot-check.ts (Vercel BotID spam check)
   features/
     site-shell/            Header, footer, newsletter sign-up (+ server action), membership band, members menu,
                            HideOnRoutes
@@ -63,7 +63,7 @@ app  ->  templates  ->  features  ->  components/ui
 - **New feature area with its own data** (e.g. grants): create `features/grants/` with `data.ts`, components, `index.ts`, `__tests__/`, a schema and queries; add a detail route in `app/` if it needs one.
 - **New primitive** (input, alert, modal): add to `components/ui/` and export from its `index.ts`. Add one only when it carries no business meaning. A component starts inside its feature and moves to `ui/` once a second feature needs it.
 - **New CMS query**: add the GROQ to `sanity/lib/queries.ts`, add a case to `tests/integration`, then wrap/map it in the owning feature's `data.ts`. Components receive plain props, never raw CMS documents.
-- **New public form** (a server action that takes input from visitors): read fields with `readText`, check `honeypotTripped` and `verifyTurnstile`, validate on the server, hand the typed values back on an error so the form keeps them, and style the submit button with `buttonClass()`. Add the form's env vars to `README.md` and `.env.example`, and its data flow to `SECURITY.md`.
+- **New public form** (a server action that takes input from visitors): read fields with `readText`, check `honeypotTripped` and `passesBotCheck`, validate on the server, hand the typed values back on an error so the form keeps them, and style the submit button with `buttonClass()`. Add the form's env vars to `README.md` and `.env.example`, and its data flow to `SECURITY.md`.
 - **Design tokens** (colors, fonts, type scale, radius) are defined once in `app/globals.css` under `@theme`. Use token classes (`text-burgundy`, `bg-paper`, `font-serif`), never raw hex values.
 
 ## Tests

@@ -1,7 +1,7 @@
 "use server";
 
 import { EMAIL_PATTERN, honeypotTripped, readText } from "@/lib/form";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { passesBotCheck } from "@/lib/bot-check";
 import { safeFetch } from "@/sanity/lib/fetch";
 import { LEAD_GROUP_NAMES_QUERY } from "@/sanity/lib/queries";
 import { leadsScriptUrl } from "./data";
@@ -29,7 +29,7 @@ export async function submitLead(_prev: LeadsState, data: FormData): Promise<Lea
 
   if (!name || !EMAIL_PATTERN.test(email) || !group1) return fail("required");
   if (group2 && group1 === group2) return fail("sameGroup");
-  if (!(await verifyTurnstile(data))) return fail("generic");
+  if (!(await passesBotCheck())) return fail("generic");
 
   const url = leadsScriptUrl();
   const groups = await safeFetch<string[]>(LEAD_GROUP_NAMES_QUERY, {}, []);

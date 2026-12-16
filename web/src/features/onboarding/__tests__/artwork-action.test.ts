@@ -7,16 +7,10 @@ const state = vi.hoisted(() => ({
   existing: [] as string[],
   ops: [] as unknown[],
   upload: vi.fn(),
-  turnstile: true,
-  turnstileData: null as FormData | null,
+  human: true,
 }));
 
-vi.mock("@/lib/turnstile", () => ({
-  verifyTurnstile: async (data: FormData) => {
-    state.turnstileData = data;
-    return state.turnstile;
-  },
-}));
+vi.mock("@/lib/bot-check", () => ({ passesBotCheck: async () => state.human }));
 
 vi.mock("@/sanity/lib/write-client", () => ({
   getWriteClient: () => ({
@@ -72,8 +66,7 @@ beforeEach(() => {
   state.existing = [];
   state.ops = [];
   state.upload.mockReset().mockResolvedValue({ _id: "image-abc-10x10-jpg" });
-  state.turnstile = true;
-  state.turnstileData = null;
+  state.human = true;
   vi.stubEnv("SANITY_API_WRITE_TOKEN", "t");
   vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "p");
   vi.spyOn(console, "error").mockImplementation(() => {});
@@ -133,17 +126,16 @@ describe("submitArtwork", () => {
     expect(state.upload).not.toHaveBeenCalled();
   });
 
-  it("checks the Turnstile token before writing, and returns a spam error without writing when it fails", async () => {
-    state.turnstile = false;
-    expect(await submitArtwork(form({ "cf-turnstile-response": "bad-token" }))).toEqual({ status: "error", reason: "spam" });
-    expect(state.turnstileData?.get("cf-turnstile-response")).toBe("bad-token");
+  it("checks for bots before writing, and returns a spam error without writing when it fails", async () => {
+    state.human = false;
+    expect(await submitArtwork(form())).toEqual({ status: "error", reason: "spam" });
     expect(state.upload).not.toHaveBeenCalled();
     expect(state.ops).toHaveLength(0);
   });
 
-  it("saves when the Turnstile check passes", async () => {
-    state.turnstile = true;
-    expect(await submitArtwork(form({ "cf-turnstile-response": "good-token" }))).toEqual({ status: "saved" });
+  it("saves when the bot check passes", async () => {
+    state.human = true;
+    expect(await submitArtwork(form())).toEqual({ status: "saved" });
     expect(state.upload).toHaveBeenCalledTimes(1);
   });
 

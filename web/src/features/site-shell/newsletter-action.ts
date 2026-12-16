@@ -2,7 +2,7 @@
 
 import mailchimp from "@mailchimp/mailchimp_marketing";
 import { EMAIL_PATTERN, honeypotTripped, readText } from "@/lib/form";
-import { verifyTurnstile } from "@/lib/turnstile";
+import { passesBotCheck } from "@/lib/bot-check";
 
 export type NewsletterState = {
   status: "idle" | "success" | "exists" | "error";
@@ -28,7 +28,7 @@ export async function subscribeToNewsletter(_prev: NewsletterState, data: FormDa
   const phone = readText(data, "PHONE");
   const zip = readText(data, ZIP_FIELD);
   const fail = (): NewsletterState => ({ status: "error", values: { EMAIL: email, FNAME: first, LNAME: last, PHONE: phone, [ZIP_FIELD]: zip } });
-  if (!(await verifyTurnstile(data))) return fail();
+  if (!(await passesBotCheck())) return fail();
   if (!EMAIL_PATTERN.test(email) || email.length > 254 || !first || !last || !phone || !US_ZIP.test(zip)) return fail();
   if ([first, last, phone].some((v) => v.length > 100)) return fail();
 

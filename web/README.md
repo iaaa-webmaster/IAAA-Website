@@ -74,7 +74,6 @@ See `web/.env.example`.
 | `SANITY_API_WRITE_TOKEN` | Server-only Sanity **Editor** token for the member profile form (reads invites, writes unpublished member drafts). Set on Production only, so preview deploys cannot write to the live dataset. Without it the profile form shows "link not valid" |
 | `MAILCHIMP_API_KEY`, `MAILCHIMP_LIST_ID` | Server-only. Newsletter sign-up in the footer (key looks like `xxxx-us22`). Without them the form shows its error message |
 | `CALL_FOR_LEADS_SCRIPT_URL` | Server-only. Google Apps Script web app (`https://script.google.com/macros/s/…/exec`) behind the Call for leads sign-up sheet; used to save sign-ups and show counts |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Cloudflare Turnstile spam check on the newsletter, profile and call-for-leads forms. Create a widget at dash.cloudflare.com → Turnstile, add the site's domain, set both keys. Until the secret is set, no check is made |
 | `REPORT_CHROME_PATH` | Optional, local development only. Path to a Chrome binary so "Create report" (`/api/reports`) can print PDFs on a Mac. Not set on Vercel, which uses the bundled `@sparticuz/chromium` |
 | `SANITY_STUDIO_SITE_URL` | Set when building the Studio (not in this app). The Studio's "Create report" action and invite links use it to reach this site. Sanity's Studio sends the signed-in user's token to `/api/reports`, which checks the Administrator role |
 
