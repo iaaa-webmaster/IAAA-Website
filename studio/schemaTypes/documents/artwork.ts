@@ -1,4 +1,4 @@
-import {defineField, defineType} from 'sanity'
+import {defineArrayMember, defineField, defineType} from 'sanity'
 
 export const artwork = defineType({
   name: 'artwork',
@@ -53,6 +53,13 @@ export const artwork = defineType({
     defineField({name: 'series', type: 'string'}),
     defineField({name: 'dimensions', type: 'string', description: 'e.g. 24x30 inches'}),
     defineField({name: 'description', type: 'text', rows: 4}),
+    defineField({
+      name: 'story',
+      type: 'array',
+      description:
+        'Shown on the artwork’s own page (artworks with a Legacy URL under an event): artist statement, price, process photos.',
+      of: [defineArrayMember({type: 'block'}), defineArrayMember({type: 'imageWithAlt'})],
+    }),
     defineField({name: 'medium', type: 'string'}),
     defineField({name: 'year', type: 'number'}),
     defineField({

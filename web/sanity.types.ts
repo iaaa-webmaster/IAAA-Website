@@ -333,6 +333,8 @@ export type NewsSection = {
       _key: string;
     } & NewsItemReference
   >;
+  limit?: number;
+  moreLink?: Cta;
 };
 
 export type Hero = {
@@ -553,6 +555,30 @@ export type Artwork = {
   series?: string;
   dimensions?: string;
   description?: string;
+  story?: Array<
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "normal" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "blockquote";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+    | ({
+        _key: string;
+      } & ImageWithAlt)
+  >;
   medium?: string;
   year?: number;
   legacyUrl?: string;
@@ -1251,7 +1277,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
 
 // Source: ../web/src/sanity/lib/queries.ts
 // Variable: PAGE_QUERY
-// Query: *[_type == "page" && slug.current == $slug][0]{    _id, title, slug, seo,    pageBuilder[]{   _key, _type,  _type == "hero" => {    eyebrow, heading, subheading, imageUrl, imageAlt, align, chips, backgroundOpacity,    image{ asset, hotspot, crop, alt }, background{ asset, hotspot, crop, alt },    cta{ label, href, style }, secondaryLink{ label, href, style }  },  _type == "newsSection" => {    eyebrow, heading, tone,    "items": select(      count(items) > 0 => items[]->{ _id, title, url, source, date, image{ asset, hotspot, crop, alt } },      *[_type == "newsItem"] | order(coalesce(order, 9999) asc, date desc){ _id, title, url, source, date, image{ asset, hotspot, crop, alt } }    )  },  _type == "instagramSection" => { eyebrow, heading, blurb, buttonLabel, profileUrl, postCount, altFallback, tone },  _type == "waysSection" => {    heading, tone, footerLink{ label, href, style },    cards[]{ _key, title, body, button{ label, href, style } }  },  _type == "quotesSection" => { tone, quotes[]{ _key, label, text } },  _type == "featureGrid" => {    eyebrow, heading, intro, columns, tone,    features[]{ _key, title, description, tag }  },  _type == "foundersSection" => { eyebrow, heading, cardCaption, link{ label, href, style }, tone },  _type == "checklistSection" => { eyebrow, heading, intro, tone, items[]{ _key, title, description } },  _type == "pricingSection" => { label, title, price, priceUnit, body, notesHeading, notes, cta{ label, href, style }, tone },  _type == "channelsSection" => {    eyebrow, heading, tone,    channels[]{      _key, title, body, note,      panel{ heading, lines, monospace, copyValue, copyLabel, copiedLabel, footnote, footnoteLink{ label, href, style } },      button{ label, href, style }, link{ label, href, style }    }  },  _type == "orgChartSection" => {    eyebrow, heading, tagline, mission, missionLabel, coreLabel, coreNote,    advisoryLabel, advisoryNote, standingLabel, standingNote,    popupEyebrow, popupHeading, tone, popupTone  },  _type == "memberDirectorySection" => {    allLabel, countLabel, emptyText, foundersEyebrow, foundersHeading, tone, foundersTone  },  _type == "eventListSection" => { eyebrow, heading, emptyText, tone },  _type == "linkListSection" => { eyebrow, heading, body, tone, links[]{ _key, label, href, style } },  _type == "richTextSection" => { eyebrow, heading, tone, body },  _type == "ctaSection" => { heading, text, tone, cta{ label, href, style } },  _type == "workingGroupsSection" => {    eyebrow, heading, intro, anchorLabel, tone,    stats[]{ _key, label, value },    wallEyebrow, wallHeading, wallIntro,    groups[]{ _key, name, title, quote, tasks, fit },    fitLabel, emptyGroupText, countOne, countMany, moreNames,    formHeading, formIntro, nameLabel, emailLabel, firstChoiceLabel, secondChoiceLabel, optionalLabel,    pickPlaceholder, noSecondPlaceholder, noteLabel, notePlaceholder, submitLabel, sendingLabel,    successHeading, successBody, errorRequired, errorSameGroup, errorGeneric  } }  }
+// Query: *[_type == "page" && slug.current == $slug][0]{    _id, title, slug, seo,    pageBuilder[]{   _key, _type,  _type == "hero" => {    eyebrow, heading, subheading, imageUrl, imageAlt, align, chips, backgroundOpacity,    image{ asset, hotspot, crop, alt }, background{ asset, hotspot, crop, alt },    cta{ label, href, style }, secondaryLink{ label, href, style }  },  _type == "newsSection" => {    eyebrow, heading, tone, limit, moreLink{ label, href, style },    "items": select(      count(items) > 0 => items[]->{ _id, title, url, source, date, image{ asset, hotspot, crop, alt } },      *[_type == "newsItem"] | order(coalesce(order, 9999) asc, date desc){ _id, title, url, source, date, image{ asset, hotspot, crop, alt } }    )  },  _type == "instagramSection" => { eyebrow, heading, blurb, buttonLabel, profileUrl, postCount, altFallback, tone },  _type == "waysSection" => {    heading, tone, footerLink{ label, href, style },    cards[]{ _key, title, body, button{ label, href, style } }  },  _type == "quotesSection" => { tone, quotes[]{ _key, label, text } },  _type == "featureGrid" => {    eyebrow, heading, intro, columns, tone,    features[]{ _key, title, description, tag }  },  _type == "foundersSection" => { eyebrow, heading, cardCaption, link{ label, href, style }, tone },  _type == "checklistSection" => { eyebrow, heading, intro, tone, items[]{ _key, title, description } },  _type == "pricingSection" => { label, title, price, priceUnit, body, notesHeading, notes, cta{ label, href, style }, tone },  _type == "channelsSection" => {    eyebrow, heading, tone,    channels[]{      _key, title, body, note,      panel{ heading, lines, monospace, copyValue, copyLabel, copiedLabel, footnote, footnoteLink{ label, href, style } },      button{ label, href, style }, link{ label, href, style }    }  },  _type == "orgChartSection" => {    eyebrow, heading, tagline, mission, missionLabel, coreLabel, coreNote,    advisoryLabel, advisoryNote, standingLabel, standingNote,    popupEyebrow, popupHeading, tone, popupTone  },  _type == "memberDirectorySection" => {    allLabel, countLabel, emptyText, foundersEyebrow, foundersHeading, tone, foundersTone  },  _type == "eventListSection" => { eyebrow, heading, emptyText, tone },  _type == "linkListSection" => { eyebrow, heading, body, tone, links[]{ _key, label, href, style } },  _type == "richTextSection" => { eyebrow, heading, tone, body },  _type == "ctaSection" => { heading, text, tone, cta{ label, href, style } },  _type == "workingGroupsSection" => {    eyebrow, heading, intro, anchorLabel, tone,    stats[]{ _key, label, value },    wallEyebrow, wallHeading, wallIntro,    groups[]{ _key, name, title, quote, tasks, fit },    fitLabel, emptyGroupText, countOne, countMany, moreNames,    formHeading, formIntro, nameLabel, emailLabel, firstChoiceLabel, secondChoiceLabel, optionalLabel,    pickPlaceholder, noSecondPlaceholder, noteLabel, notePlaceholder, submitLabel, sendingLabel,    successHeading, successBody, errorRequired, errorSameGroup, errorGeneric  } }  }
 export type PAGE_QUERY_RESULT = {
   _id: string;
   title: string | null;
@@ -1433,6 +1459,12 @@ export type PAGE_QUERY_RESULT = {
         eyebrow: string | null;
         heading: string | null;
         tone: "blossom" | "pacific" | "paper" | null;
+        limit: number | null;
+        moreLink: {
+          label: string | null;
+          href: string | null;
+          style: "primary" | "secondary" | null;
+        } | null;
         items: Array<{
           _id: string;
           title: string | null;
@@ -1764,6 +1796,49 @@ export type EVENT_QUERY_RESULT = {
 } | null;
 
 // Source: ../web/src/sanity/lib/queries.ts
+// Variable: ARTWORK_STORY_QUERY
+// Query: *[_type == "artwork" && lower(legacyUrl) == $path][0]{    title, medium, dimensions, description, story,    image{ asset, hotspot, crop, alt },    "artistName": coalesce(artist.member->name, artist.name),    "artistSlug": artist.member->slug.current,    "event": *[_type == "event" && slug.current == $slug][0].title  }
+export type ARTWORK_STORY_QUERY_RESULT = {
+  title: string | null;
+  medium: string | null;
+  dimensions: string | null;
+  description: string | null;
+  story: Array<
+    | ({
+        _key: string;
+      } & ImageWithAlt)
+    | {
+        children?: Array<{
+          marks?: Array<string>;
+          text?: string;
+          _type: "span";
+          _key: string;
+        }>;
+        style?:
+          "blockquote" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "normal";
+        listItem?: "bullet" | "number";
+        markDefs?: Array<{
+          href?: string;
+          _type: "link";
+          _key: string;
+        }>;
+        level?: number;
+        _type: "block";
+        _key: string;
+      }
+  > | null;
+  image: {
+    asset: SanityImageAssetReference | null;
+    hotspot: SanityImageHotspot | null;
+    crop: SanityImageCrop | null;
+    alt: string | null;
+  } | null;
+  artistName: string | null;
+  artistSlug: string | null;
+  event: string | null;
+} | null;
+
+// Source: ../web/src/sanity/lib/queries.ts
 // Variable: MEMBERS_QUERY
 // Query: *[_type == "member" && defined(slug.current)] | order(name asc){   _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,  photo{ asset, hotspot, crop, alt } }
 export type MEMBERS_QUERY_RESULT = Array<{
@@ -1898,10 +1973,11 @@ export type LEAD_GROUP_NAMES_QUERY_RESULT = Array<string | null> | null;
 declare global {
   interface SanityQueries {
     '\n  *[_type == "siteSettings"][0]{\n    siteTitle, description,\n    logo{ asset, hotspot, crop, alt }, logoLight{ asset, hotspot, crop, alt },\n    navigation[]{ _key, label, href, children[]{ _key, label, href } },\n    membershipBand{ heading, body, buttonLabel, price, href, hiddenOnPaths },\n    footerHeading, footerText,\n    supportLink{ label, href, style },\n    socialLinks[]{ _key, label, href, icon },\n    newsletter{ heading, body, emailLabel, firstNameLabel, lastNameLabel, phoneLabel, zipLabel, requiredNote, buttonLabel, sendingLabel, successMessage, existsMessage, errorMessage },\n    footerLegal,\n    labels\n  }\n': SITE_SETTINGS_QUERY_RESULT;
-    '\n  *[_type == "page" && slug.current == $slug][0]{\n    _id, title, slug, seo,\n    pageBuilder[]{ \n  _key, _type,\n  _type == "hero" => {\n    eyebrow, heading, subheading, imageUrl, imageAlt, align, chips, backgroundOpacity,\n    image{ asset, hotspot, crop, alt }, background{ asset, hotspot, crop, alt },\n    cta{ label, href, style }, secondaryLink{ label, href, style }\n  },\n  _type == "newsSection" => {\n    eyebrow, heading, tone,\n    "items": select(\n      count(items) > 0 => items[]->{ _id, title, url, source, date, image{ asset, hotspot, crop, alt } },\n      *[_type == "newsItem"] | order(coalesce(order, 9999) asc, date desc){ _id, title, url, source, date, image{ asset, hotspot, crop, alt } }\n    )\n  },\n  _type == "instagramSection" => { eyebrow, heading, blurb, buttonLabel, profileUrl, postCount, altFallback, tone },\n  _type == "waysSection" => {\n    heading, tone, footerLink{ label, href, style },\n    cards[]{ _key, title, body, button{ label, href, style } }\n  },\n  _type == "quotesSection" => { tone, quotes[]{ _key, label, text } },\n  _type == "featureGrid" => {\n    eyebrow, heading, intro, columns, tone,\n    features[]{ _key, title, description, tag }\n  },\n  _type == "foundersSection" => { eyebrow, heading, cardCaption, link{ label, href, style }, tone },\n  _type == "checklistSection" => { eyebrow, heading, intro, tone, items[]{ _key, title, description } },\n  _type == "pricingSection" => { label, title, price, priceUnit, body, notesHeading, notes, cta{ label, href, style }, tone },\n  _type == "channelsSection" => {\n    eyebrow, heading, tone,\n    channels[]{\n      _key, title, body, note,\n      panel{ heading, lines, monospace, copyValue, copyLabel, copiedLabel, footnote, footnoteLink{ label, href, style } },\n      button{ label, href, style }, link{ label, href, style }\n    }\n  },\n  _type == "orgChartSection" => {\n    eyebrow, heading, tagline, mission, missionLabel, coreLabel, coreNote,\n    advisoryLabel, advisoryNote, standingLabel, standingNote,\n    popupEyebrow, popupHeading, tone, popupTone\n  },\n  _type == "memberDirectorySection" => {\n    allLabel, countLabel, emptyText, foundersEyebrow, foundersHeading, tone, foundersTone\n  },\n  _type == "eventListSection" => { eyebrow, heading, emptyText, tone },\n  _type == "linkListSection" => { eyebrow, heading, body, tone, links[]{ _key, label, href, style } },\n  _type == "richTextSection" => { eyebrow, heading, tone, body },\n  _type == "ctaSection" => { heading, text, tone, cta{ label, href, style } },\n  _type == "workingGroupsSection" => {\n    eyebrow, heading, intro, anchorLabel, tone,\n    stats[]{ _key, label, value },\n    wallEyebrow, wallHeading, wallIntro,\n    groups[]{ _key, name, title, quote, tasks, fit },\n    fitLabel, emptyGroupText, countOne, countMany, moreNames,\n    formHeading, formIntro, nameLabel, emailLabel, firstChoiceLabel, secondChoiceLabel, optionalLabel,\n    pickPlaceholder, noSecondPlaceholder, noteLabel, notePlaceholder, submitLabel, sendingLabel,\n    successHeading, successBody, errorRequired, errorSameGroup, errorGeneric\n  }\n }\n  }\n': PAGE_QUERY_RESULT;
+    '\n  *[_type == "page" && slug.current == $slug][0]{\n    _id, title, slug, seo,\n    pageBuilder[]{ \n  _key, _type,\n  _type == "hero" => {\n    eyebrow, heading, subheading, imageUrl, imageAlt, align, chips, backgroundOpacity,\n    image{ asset, hotspot, crop, alt }, background{ asset, hotspot, crop, alt },\n    cta{ label, href, style }, secondaryLink{ label, href, style }\n  },\n  _type == "newsSection" => {\n    eyebrow, heading, tone, limit, moreLink{ label, href, style },\n    "items": select(\n      count(items) > 0 => items[]->{ _id, title, url, source, date, image{ asset, hotspot, crop, alt } },\n      *[_type == "newsItem"] | order(coalesce(order, 9999) asc, date desc){ _id, title, url, source, date, image{ asset, hotspot, crop, alt } }\n    )\n  },\n  _type == "instagramSection" => { eyebrow, heading, blurb, buttonLabel, profileUrl, postCount, altFallback, tone },\n  _type == "waysSection" => {\n    heading, tone, footerLink{ label, href, style },\n    cards[]{ _key, title, body, button{ label, href, style } }\n  },\n  _type == "quotesSection" => { tone, quotes[]{ _key, label, text } },\n  _type == "featureGrid" => {\n    eyebrow, heading, intro, columns, tone,\n    features[]{ _key, title, description, tag }\n  },\n  _type == "foundersSection" => { eyebrow, heading, cardCaption, link{ label, href, style }, tone },\n  _type == "checklistSection" => { eyebrow, heading, intro, tone, items[]{ _key, title, description } },\n  _type == "pricingSection" => { label, title, price, priceUnit, body, notesHeading, notes, cta{ label, href, style }, tone },\n  _type == "channelsSection" => {\n    eyebrow, heading, tone,\n    channels[]{\n      _key, title, body, note,\n      panel{ heading, lines, monospace, copyValue, copyLabel, copiedLabel, footnote, footnoteLink{ label, href, style } },\n      button{ label, href, style }, link{ label, href, style }\n    }\n  },\n  _type == "orgChartSection" => {\n    eyebrow, heading, tagline, mission, missionLabel, coreLabel, coreNote,\n    advisoryLabel, advisoryNote, standingLabel, standingNote,\n    popupEyebrow, popupHeading, tone, popupTone\n  },\n  _type == "memberDirectorySection" => {\n    allLabel, countLabel, emptyText, foundersEyebrow, foundersHeading, tone, foundersTone\n  },\n  _type == "eventListSection" => { eyebrow, heading, emptyText, tone },\n  _type == "linkListSection" => { eyebrow, heading, body, tone, links[]{ _key, label, href, style } },\n  _type == "richTextSection" => { eyebrow, heading, tone, body },\n  _type == "ctaSection" => { heading, text, tone, cta{ label, href, style } },\n  _type == "workingGroupsSection" => {\n    eyebrow, heading, intro, anchorLabel, tone,\n    stats[]{ _key, label, value },\n    wallEyebrow, wallHeading, wallIntro,\n    groups[]{ _key, name, title, quote, tasks, fit },\n    fitLabel, emptyGroupText, countOne, countMany, moreNames,\n    formHeading, formIntro, nameLabel, emailLabel, firstChoiceLabel, secondChoiceLabel, optionalLabel,\n    pickPlaceholder, noSecondPlaceholder, noteLabel, notePlaceholder, submitLabel, sendingLabel,\n    successHeading, successBody, errorRequired, errorSameGroup, errorGeneric\n  }\n }\n  }\n': PAGE_QUERY_RESULT;
     '\n  *[_type == "page" && defined(slug.current)]{ "slug": slug.current }\n': PAGE_SLUGS_QUERY_RESULT;
     '\n  *[_type == "event" && defined(slug.current)] | order(coalesce(startDate, string(year)) desc, title asc){ \n  _id, title, "slug": slug.current, year, "type": coalesce(typeLabel, type), summary, location,\n  dateLabel, startDate, endDate, venue, address,\n  sessions[]{ _key, label, date, time },\n  heroImage{ asset, hotspot, crop, alt }\n }\n': EVENTS_QUERY_RESULT;
     '\n  *[_type == "event" && slug.current == $slug][0]{\n    \n  _id, title, "slug": slug.current, year, "type": coalesce(typeLabel, type), summary, location,\n  dateLabel, startDate, endDate, venue, address,\n  sessions[]{ _key, label, date, time },\n  heroImage{ asset, hotspot, crop, alt }\n,\n    description,\n    artworks[]->{\n      _id, title, medium, dimensions, description,\n      image{ asset, hotspot, crop, alt },\n      "artistName": coalesce(artist.member->name, artist.name),\n      "artistSlug": artist.member->slug.current\n    },\n    figures[]{ _key, caption, credit, image{ asset, hotspot, crop, alt } },\n    highlight{ intro, title, lines },\n    recapPhotos[]{ asset, hotspot, crop, alt },\n    report{\n      title, intro,\n      keyFigures[]{ _key, label, value },\n      sections[]{ _key, heading, body, pullQuote },\n      gallery[]{ _key, caption, credit, image{ asset, hotspot, crop, alt } },\n      pressLinks[]{ _key, label, url },\n      credits\n    }\n  }\n': EVENT_QUERY_RESULT;
+    '\n  *[_type == "artwork" && lower(legacyUrl) == $path][0]{\n    title, medium, dimensions, description, story,\n    image{ asset, hotspot, crop, alt },\n    "artistName": coalesce(artist.member->name, artist.name),\n    "artistSlug": artist.member->slug.current,\n    "event": *[_type == "event" && slug.current == $slug][0].title\n  }\n': ARTWORK_STORY_QUERY_RESULT;
     '\n  *[_type == "member" && defined(slug.current)] | order(name asc){ \n  _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,\n  photo{ asset, hotspot, crop, alt }\n }\n': MEMBERS_QUERY_RESULT;
     '\n  *[_type == "member" && slug.current == $slug][0]{\n    \n  _id, name, "slug": slug.current, roleTitle, group, isFounder, founderOrder, location, tagline,\n  photo{ asset, hotspot, crop, alt }\n, bio, artistStatement, links, videoUrl,\n    featuredArtworks[]->{ _id, title, medium, dimensions, description, year, image{ asset, hotspot, crop, alt } },\n    "events": events[]->{ title, "slug": slug.current }\n  }\n': MEMBER_QUERY_RESULT;
     '\n  *[_type == "member" && isFounder == true && defined(slug.current)]\n    | order(coalesce(founderOrder, 9999) asc, name asc){ _id, name, "slug": slug.current, photo{ asset, hotspot, crop } }\n': FOUNDERS_QUERY_RESULT;

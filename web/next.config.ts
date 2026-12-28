@@ -53,11 +53,18 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "cdn.sanity.io" },
     ],
   },
-  // Legacy Framer URLs: /member-bios/<group>/<slug> -> /members/<slug>
+  // URLs from the old Google Sites site. They are printed on QR codes and shared elsewhere, so they must
+  // keep working. Order matters: exceptions come before the general rules. Do not remove entries.
   async redirects() {
     return [
+      { source: "/home", destination: "/", permanent: true },
+      { source: "/membership/structure", destination: "/about/organization", permanent: true },
+      // The Great Elephant Migration artwork pages keep their old URLs: see app/events/[slug]/[piece].
+      { source: "/events/2025-members-exhibit", destination: "/events/unity-in-diversity-2025-members-exhibit", permanent: true },
+      { source: "/events/iaaa-online-exhibition-2024", destination: "/events/kala-confluence-of-art-2024-online-exhibition", permanent: true },
       { source: "/member-bios", destination: "/members", permanent: true },
-      { source: "/member-bios/:group(founding-members|members)/:slug", destination: "/members/:slug", permanent: true },
+      { source: "/member-bios/members/hetal-anjaria_1", destination: "/members/hetal-anjaria", permanent: true },
+      { source: "/member-bios/:group(founding-members|founding-officers|members)/:slug", destination: "/members/:slug", permanent: true },
       { source: "/members/founding-members/:slug", destination: "/members/:slug", permanent: true },
     ];
   },
